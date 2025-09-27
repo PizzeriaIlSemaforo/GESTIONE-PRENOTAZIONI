@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestione Prenotazioni Ristorante</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --open-day-color: #2ecc71;
+            --closed-day-color: #95a5a6;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f9f9f9;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1.5rem 0;
+            text-align: center;
+            margin-bottom: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .app-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+        
+        @media (max-width: 900px) {
+            .app-container {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .section {
+            background-color: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--light-color);
+            padding-bottom: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: var(--dark-color);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--secondary-color);
+            outline: none;
+        }
+        
+        button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background-color 0.3s;
+            width: 100%;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-danger {
+            background-color: var(--accent-color);
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        .btn-success {
+            background-color: var(--open-day-color);
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+        
+        .calendar {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .calendar-header {
+            grid-column: 1 / -1;
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .calendar-day {
+            background-color: var(--light-color);
+            border-radius: 6px;
+            padding: 12px 5px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .calendar-day:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .calendar-day.open {
+            background-color: var(--open-day-color);
+            color: white;
+            font-weight: bold;
+        }
+        
+        .calendar-day.closed {
+            background-color: var(--closed-day-color);
+            color: white;
+        }
+        
+        .calendar-day.selected {
+            border: 3px solid var(--secondary-color);
+            transform: scale(1.05);
+        }
+        
+        .calendar-day.has-reservations {
+            position: relative;
+        }
+        
+        .calendar-day.has-reservations::after {
+            content: "";
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-color);
+            border-radius: 50%;
+        }
+        
+        .calendar-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+        }
+        
+        .calendar-nav button {
+            width: auto;
+            padding: 8px 15px;
+        }
+        
+        .reservation-item {
+            border-left: 4px solid var(--secondary-color);
+            background-color: #f8f9fa;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 0 6px 6px 0;
+        }
+        
+        .reservation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .reservation-title {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .reservation-time {
+            font-weight: bold;
+            color: var(--dark-color);
+        }
+        
+        .reservation-details {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .detail-label {
+            font-weight: bold;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .filter-group {
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .no-reservations {
+            text-align: center;
+            padding: 30px;
+            color: #7f8c8d;
+            font-style: italic;
+        }
+        
+        .actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .actions button {
+            width: auto;
+            flex: 1;
+            padding: 8px 12px;
+            font-size: 0.9rem;
+        }
+        
+        .closed-day-warning {
+            background-color: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 0 4px 4px 0;
+            display: none;
+        }
+        
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 6px;
+            color: white;
+            font-weight: bold;
+            z-index: 1000;
+            opacity: 0;
+            transition: opacity 0.3s;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+        
+        .notification.success {
+            background-color: var(--open-day-color);
+        }
+        
+        .notification.error {
+            background-color: var(--accent-color);
+        }
+        
+        .notification.show {
+            opacity: 1;
+        }
+        
+        .day-info {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        
+        .allow-closed-day {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        
+        .allow-closed-day input {
+            width: auto;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Gestione Prenotazioni</h1>
+            <div class="subtitle">Ristorante - Aperti da Giovedì a Domenica</div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="app-container">
+            <section class="section">
+                <h2 class="section-title">Nuova Prenotazione</h2>
+                
+                <div class="calendar-nav">
+                    <button id="prev-month">&larr; Mese Precedente</button>
+                    <span id="current-month" style="font-weight: bold; align-self: center;"></span>
+                    <button id="next-month">Mese Successivo &rarr;</button>
+                </div>
+                
+                <div class="calendar-header">
+                    <div>Lun</div>
+                    <div>Mar</div>
+                    <div>Mer</div>
+                    <div>Gio</div>
+                    <div>Ven</div>
+                    <div>Sab</div>
+                    <div>Dom</div>
+                </div>
+                
+                <div class="calendar" id="calendar">
+                    <!-- Il calendario verrà generato dinamicamente -->
+                </div>
+                
+                <div class="day-info" id="day-info">
+                    Seleziona un giorno dal calendario per aggiungere una prenotazione.
+                </div>
+                
+                <div class="closed-day-warning" id="closed-day-warning">
+                    <strong>Attenzione:</strong> Questo è un giorno di chiusura. Sei sicuro di voler aggiungere una prenotazione?
+                </div>
+                
+                <form id="reservation-form">
+                    <div class="form-group">
+                        <label for="client-name">Nome Cliente *</label>
+                        <input type="text" id="client-name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reservation-date">Data *</label>
+                        <input type="date" id="reservation-date" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reservation-time">Orario *</label>
+                        <input type="time" id="reservation-time" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="guests-number">Numero Ospiti *</label>
+                        <input type="number" id="guests-number" min="1" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="notes">Note</label>
+                        <textarea id="notes" rows="2" placeholder="Note aggiuntive..."></textarea>
+                    </div>
+                    
+                    <div class="allow-closed-day">
+                        <input type="checkbox" id="allow-closed-day">
+                        <label for="allow-closed-day">Permetti prenotazione in giorno di chiusura</label>
+                    </div>
+                    
+                    <button type="submit" class="btn-success" id="submit-btn">Salva Prenotazione</button>
+                </form>
+            </section>
+            
+            <section class="section">
+                <h2 class="section-title">Prenotazioni</h2>
+                
+                <div class="filters">
+                    <div class="filter-group">
+                        <label for="filter-date">Filtra per data</label>
+                        <input type="date" id="filter-date">
+                    </div>
+                    <div class="filter-group">
+                        <label for="filter-name">Cerca per nome</label>
+                        <input type="text" id="filter-name" placeholder="Nome cliente...">
+                    </div>
+                    <button type="button" id="clear-filters" style="width: auto; align-self: flex-end;">Cancella Filtri</button>
+                </div>
+                
+                <div id="reservations-list">
+                    <!-- Le prenotazioni verranno caricate qui dinamicamente -->
+                </div>
+            </section>
+        </div>
+    </div>
+    
+    <div id="notification" class="notification"></div>
+
+    <script>
+        // Classe per gestire le prenotazioni
+        class ReservationManager {
+            constructor() {
+                this.reservations = this.loadReservations();
+                this.currentEditId = null;
+            }
+            
+            // Carica le prenotazioni dal localStorage
+            loadReservations() {
+                const stored = localStorage.getItem('reservations');
+                return stored ? JSON.parse(stored) : [];
+            }
+            
+            // Salva le prenotazioni nel localStorage
+            saveReservations() {
+                localStorage.setItem('reservations', JSON.stringify(this.reservations));
+            }
+            
+            // Aggiunge una nuova prenotazione
+            addReservation(reservationData) {
+                const reservation = {
+                    id: Date.now().toString(),
+                    ...reservationData,
+                    createdAt: new Date().toISOString()
+                };
+                
+                this.reservations.push(reservation);
+                this.saveReservations();
+                return reservation;
+            }
+            
+            // Aggiorna una prenotazione esistente
+            updateReservation(id, updatedData) {
+                const index = this.reservations.findIndex(r => r.id === id);
+                if (index !== -1) {
+                    this.reservations[index] = { ...this.reservations[index], ...updatedData };
+                    this.saveReservations();
+                    return true;
+                }
+                return false;
+            }
+            
+            // Elimina una prenotazione
+            deleteReservation(id) {
+                const index = this.reservations.findIndex(r => r.id === id);
+                if (index !== -1) {
+                    this.reservations.splice(index, 1);
+                    this.saveReservations();
+                    return true;
+                }
+                return false;
+            }
+            
+            // Filtra le prenotazioni
+            filterReservations(dateFilter = null, nameFilter = '') {
+                let filtered = this.reservations;
+                
+                if (dateFilter) {
+                    filtered = filtered.filter(r => r.date === dateFilter);
+                }
+                
+                if (nameFilter) {
+                    filtered = filtered.filter(r => 
+                        r.clientName.toLowerCase().includes(nameFilter.toLowerCase())
+                    );
+                }
+                
+                // Ordina per data e ora
+                return filtered.sort((a, b) => {
+                    const dateA = new Date(a.date + 'T' + a.time);
+                    const dateB = new Date(b.date + 'T' + b.time);
+                    return dateA - dateB;
+                });
+            }
+            
+            // Ottiene una prenotazione per ID
+            getReservationById(id) {
+                return this.reservations.find(r => r.id === id);
+            }
+            
+            // Controlla se un giorno ha prenotazioni
+            hasReservationsOnDate(date) {
+                return this.reservations.some(r => r.date === date);
+            }
+            
+            // Ottiene le prenotazioni per una data specifica
+            getReservationsByDate(date) {
+                return this.reservations.filter(r => r.date === date);
+            }
+        }
+        
+        // Classe per gestire il calendario
+        class Calendar {
+            constructor() {
+                this.currentDate = new Date();
+                this.selectedDate = null;
+                this.render();
+            }
+            
+            // Renderizza il calendario
+            render() {
+                const calendarEl = document.getElementById('calendar');
+                const monthYearEl = document.getElementById('current-month');
+                
+                // Imposta il titolo del mese/anno
+                const monthNames = ["Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
+                    "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre"];
+                
+                monthYearEl.textContent = `${monthNames[this.currentDate.getMonth()]} ${this.currentDate.getFullYear()}`;
+                
+                // Calcola il primo giorno del mese e l'ultimo giorno del mese
+                const firstDay = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth(), 1);
+                const lastDay = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth() + 1, 0);
+                
+                // Calcola il giorno della settimana del primo giorno (0 = Domenica, 1 = Lunedì, ...)
+                let firstDayOfWeek = firstDay.getDay();
+                // Convertiamo in formato italiano (Lunedì = 0)
+                firstDayOfWeek = firstDayOfWeek === 0 ? 6 : firstDayOfWeek - 1;
+                
+                // Pulisci il calendario
+                calendarEl.innerHTML = '';
+                
+                // Aggiungi celle vuote per i giorni prima del primo giorno del mese
+                for (let i = 0; i < firstDayOfWeek; i++) {
+                    const emptyDay = document.createElement('div');
+                    emptyDay.className = 'calendar-day empty';
+                    calendarEl.appendChild(emptyDay);
+                }
+                
+                // Aggiungi i giorni del mese
+                for (let day = 1; day <= lastDay.getDate(); day++) {
+                    const dayEl = document.createElement('div');
+                    dayEl.className = 'calendar-day';
+                    dayEl.textContent = day;
+                    
+                    // Crea la data completa per questo giorno
+                    const dateStr = `${this.currentDate.getFullYear()}-${(this.currentDate.getMonth() + 1).toString().padStart(2, '0')}-${day.toString().padStart(2, '0')}`;
+                    dayEl.dataset.date = dateStr;
+                    
+                    // Determina se è un giorno di apertura (giovedì-domenica)
+                    const dayOfWeek = new Date(this.currentDate.getFullYear(), this.currentDate.getMonth(), day).getDay();
+                    // 4 = Giovedì, 5 = Venerdì, 6 = Sabato, 0 = Domenica
+                    const isOpenDay = dayOfWeek === 4 || dayOfWeek === 5 || dayOfWeek === 6 || dayOfWeek === 0;
+                    
+                    if (isOpenDay) {
+                        dayEl.classList.add('open');
+                    } else {
+                        dayEl.classList.add('closed');
+                    }
+                    
+                    // Controlla se ci sono prenotazioni per questo giorno
+                    if (reservationManager.hasReservationsOnDate(dateStr)) {
+                        dayEl.classList.add('has-reservations');
+                    }
+                    
+                    // Evidenzia il giorno selezionato
+                    if (this.selectedDate === dateStr) {
+                        dayEl.classList.add('selected');
+                    }
+                    
+                    // Aggiungi l'event listener per la selezione del giorno
+                    dayEl.addEventListener('click', () => this.selectDate(dateStr));
+                    
+                    calendarEl.appendChild(dayEl);
+                }
+            }
+            
+            // Seleziona una data
+            selectDate(date) {
+                this.selectedDate = date;
+                this.render();
+                
+                // Aggiorna il campo data nel form
+                document.getElementById('reservation-date').value = date;
+                
+                // Aggiorna le informazioni sul giorno selezionato
+                this.updateDayInfo(date);
+            }
+            
+            // Aggiorna le informazioni sul giorno selezionato
+            updateDayInfo(date) {
+                const dayInfoEl = document.getElementById('day-info');
+                const warningEl = document.getElementById('closed-day-warning');
+                
+                const dateObj = new Date(date);
+                const dayOfWeek = dateObj.getDay();
+                const isOpenDay = dayOfWeek === 4 || dayOfWeek === 5 || dayOfWeek === 6 || dayOfWeek === 0;
+                
+                const dayNames = ["Domenica", "Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato"];
+                const dayName = dayNames[dayOfWeek];
+                
+                const reservations = reservationManager.getReservationsByDate(date);
+                
+                if (isOpenDay) {
+                    dayInfoEl.innerHTML = `<strong>${dayName} ${dateObj.getDate()}/${dateObj.getMonth() + 1}/${dateObj.getFullYear()}</strong> - Giorno di apertura`;
+                    warningEl.style.display = 'none';
+                } else {
+                    dayInfoEl.innerHTML = `<strong>${dayName} ${dateObj.getDate()}/${dateObj.getMonth() + 1}/${dateObj.getFullYear()}</strong> - Giorno di chiusura`;
+                    warningEl.style.display = 'block';
+                }
+                
+                if (reservations.length > 0) {
+                    dayInfoEl.innerHTML += `<br>Prenotazioni: ${reservations.length}`;
+                }
+            }
+            
+            // Cambia mese
+            changeMonth(direction) {
+                if (direction === 'next') {
+                    this.currentDate.setMonth(this.currentDate.getMonth() + 1);
+                } else {
+                    this.currentDate.setMonth(this.currentDate.getMonth() - 1);
+                }
+                this.render();
+            }
+        }
+        
+        // Classe per gestire l'interfaccia utente
+        class ReservationUI {
+            constructor() {
+                this.reservationManager = new ReservationManager();
+                this.calendar = new Calendar();
+                this.initializeEventListeners();
+                this.renderReservations();
+            }
+            
+            // Inizializza gli event listeners
+            initializeEventListeners() {
+                const form = document.getElementById('reservation-form');
+                form.addEventListener('submit', (e) => this.handleFormSubmit(e));
+                
+                const filterDate = document.getElementById('filter-date');
+                filterDate.addEventListener('change', () => this.applyFilters());
+                
+                const filterName = document.getElementById('filter-name');
+                filterName.addEventListener('input', () => this.applyFilters());
+                
+                const clearFilters = document.getElementById('clear-filters');
+                clearFilters.addEventListener('click', () => this.clearFilters());
+                
+                const prevMonthBtn = document.getElementById('prev-month');
+                prevMonthBtn.addEventListener('click', () => this.calendar.changeMonth('prev'));
+                
+                const nextMonthBtn = document.getElementById('next-month');
+                nextMonthBtn.addEventListener('click', () => this.calendar.changeMonth('next'));
+                
+                // Imposta la data minima per i campi data a oggi
+                const today = new Date().toISOString().split('T')[0];
+                document.getElementById('reservation-date').min = today;
+                document.getElementById('filter-date').min = today;
+            }
+            
+            // Gestisce l'invio del form
+            handleFormSubmit(e) {
+                e.preventDefault();
+                
+                const formData = new FormData(e.target);
+                const reservationData = {
+                    clientName: document.getElementById('client-name').value,
+                    date: document.getElementById('reservation-date').value,
+                    time: document.getElementById('reservation-time').value,
+                    guests: document.getElementById('guests-number').value,
+                    notes: document.getElementById('notes').value
+                };
+                
+                // Controlla se è un giorno di chiusura e se non è consentito
+                const dateObj = new Date(reservationData.date);
+                const dayOfWeek = dateObj.getDay();
+                const isOpenDay = dayOfWeek === 4 || dayOfWeek === 5 || dayOfWeek === 6 || dayOfWeek === 0;
+                const allowClosedDay = document.getElementById('allow-closed-day').checked;
+                
+                if (!isOpenDay && !allowClosedDay) {
+                    this.showNotification('Seleziona "Permetti prenotazione in giorno di chiusura" per confermare', 'error');
+                    return;
+                }
+                
+                if (this.reservationManager.currentEditId) {
+                    // Modifica prenotazione esistente
+                    const success = this.reservationManager.updateReservation(
+                        this.reservationManager.currentEditId, 
+                        reservationData
+                    );
+                    
+                    if (success) {
+                        this.showNotification('Prenotazione aggiornata con successo!', 'success');
+                        this.reservationManager.currentEditId = null;
+                    } else {
+                        this.showNotification('Errore durante l\'aggiornamento della prenotazione', 'error');
+                    }
+                } else {
+                    // Aggiungi nuova prenotazione
+                    this.reservationManager.addReservation(reservationData);
+                    this.showNotification('Prenotazione aggiunta con successo!', 'success');
+                }
+                
+                this.renderReservations();
+                this.calendar.render();
+                this.resetForm();
+            }
+            
+            // Renderizza l'elenco delle prenotazioni
+            renderReservations() {
+                const container = document.getElementById('reservations-list');
+                const dateFilter = document.getElementById('filter-date').value;
+                const nameFilter = document.getElementById('filter-name').value;
+                
+                const reservations = this.reservationManager.filterReservations(dateFilter, nameFilter);
+                
+                if (reservations.length === 0) {
+                    container.innerHTML = '<div class="no-reservations">Nessuna prenotazione trovata</div>';
+                    return;
+                }
+                
+                container.innerHTML = reservations.map(reservation => `
+                    <div class="reservation-item">
+                        <div class="reservation-header">
+                            <div class="reservation-title">${reservation.clientName}</div>
+                            <div class="reservation-time">${reservation.time}</div>
+                        </div>
+                        <div class="reservation-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Data:</span> ${this.formatDate(reservation.date)}
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Ospiti:</span> ${reservation.guests}
+                            </div>
+                        </div>
+                        ${reservation.notes ? `
+                            <div class="detail-item">
+                                <span class="detail-label">Note:</span> ${reservation.notes}
+                            </div>
+                        ` : ''}
+                        <div class="actions">
+                            <button class="btn-edit" data-id="${reservation.id}">Modifica</button>
+                            <button class="btn-danger btn-delete" data-id="${reservation.id}">Elimina</button>
+                        </div>
+                    </div>
+                `).join('');
+                
+                // Aggiungi event listeners per i pulsanti
+                container.querySelectorAll('.btn-edit').forEach(btn => {
+                    btn.addEventListener('click', (e) => this.editReservation(e.target.dataset.id));
+                });
+                
+                container.querySelectorAll('.btn-delete').forEach(btn => {
+                    btn.addEventListener('click', (e) => this.deleteReservation(e.target.dataset.id));
+                });
+            }
+            
+            // Modifica una prenotazione
+            editReservation(id) {
+                const reservation = this.reservationManager.getReservationById(id);
+                if (!reservation) return;
+                
+                // Compila il form con i dati della prenotazione
+                document.getElementById('client-name').value = reservation.clientName;
+                document.getElementById('reservation-date').value = reservation.date;
+                document.getElementById('reservation-time').value = reservation.time;
+                document.getElementById('guests-number').value = reservation.guests;
+                document.getElementById('notes').value = reservation.notes || '';
+                
+                // Seleziona la data nel calendario
+                this.calendar.selectDate(reservation.date);
+                
+                // Cambia il testo del pulsante di submit
+                const submitBtn = document.getElementById('submit-btn');
+                submitBtn.textContent = 'Aggiorna Prenotazione';
+                
+                // Salva l'ID della prenotazione da modificare
+                this.reservationManager.currentEditId = id;
+                
+                // Scrolla verso il form
+                document.querySelector('.section').scrollIntoView({ behavior: 'smooth' });
+            }
+            
+            // Elimina una prenotazione
+            deleteReservation(id) {
+                if (confirm('Sei sicuro di voler eliminare questa prenotazione?')) {
+                    const success = this.reservationManager.deleteReservation(id);
+                    
+                    if (success) {
+                        this.showNotification('Prenotazione eliminata con successo!', 'success');
+                        this.renderReservations();
+                        this.calendar.render();
+                    } else {
+                        this.showNotification('Errore durante l\'eliminazione della prenotazione', 'error');
+                    }
+                }
+            }
+            
+            // Applica i filtri
+            applyFilters() {
+                this.renderReservations();
+            }
+            
+            // Resetta i filtri
+            clearFilters() {
+                document.getElementById('filter-date').value = '';
+                document.getElementById('filter-name').value = '';
+                this.renderReservations();
+            }
+            
+            // Resetta il form
+            resetForm() {
+                document.getElementById('reservation-form').reset();
+                const submitBtn = document.getElementById('submit-btn');
+                submitBtn.textContent = 'Salva Prenotazione';
+                this.reservationManager.currentEditId = null;
+                document.getElementById('allow-closed-day').checked = false;
+            }
+            
+            // Mostra una notifica
+            showNotification(message, type) {
+                const notification = document.getElementById('notification');
+                notification.textContent = message;
+                notification.className = `notification ${type} show`;
+                
+                setTimeout(() => {
+                    notification.classList.remove('show');
+                }, 3000);
+            }
+            
+            // Formatta una data in formato italiano
+            formatDate(dateString) {
+                const options = { day: '2-digit', month: '2-digit', year: 'numeric' };
+                return new Date(dateString).toLocaleDateString('it-IT', options);
+            }
+        }
+        
+        // Inizializza l'applicazione quando il DOM è pronto
+        let reservationManager;
+        document.addEventListener('DOMContentLoaded', () => {
+            reservationManager = new ReservationManager();
+            new ReservationUI();
+        });
+    </script>
+</body>
+</html>
